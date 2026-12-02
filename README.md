@@ -4,7 +4,7 @@ Die letzten zehn Zeilen eines KMS-Protokolls monatlich per SMTP verschicken.
 
 **Version:** 1.0.4  
 **System:** Debian 13 (trixie), Python 3, systemd, debconf  
-**Status:** Quellcode aus dem zuletzt getesteten Debian-Paket rekonstruiert; GitHub-Veröffentlichung vorbereitet, nicht live getestet.
+**Status:** Quellcode aus dem zuletzt getesteten Debian-Paket rekonstruiert; auf GitHub veröffentlicht, nicht live getestet.
 
 ## Funktionen
 
@@ -12,6 +12,15 @@ Die letzten zehn Zeilen eines KMS-Protokolls monatlich per SMTP verschicken.
 - `Date`- und `Message-ID`-Header sowie konfigurierbarer Absendername
 - Automatisierung über `kms_mailer.timer` und `kms_mailer.service`
 - Konfiguration über Debian debconf (`dpkg-reconfigure vlmcsd-log-mailer`)
+
+## Download und Installation
+
+Fertiges Paket: [vlmcsd-log-mailer_1.0.4_all.deb](https://github.com/arminmoradi96/vlmcsd-log-mailer/releases/download/v1.0.4/vlmcsd-log-mailer_1.0.4_all.deb) aus dem [Release v1.0.4](https://github.com/arminmoradi96/vlmcsd-log-mailer/releases/tag/v1.0.4). Alle Versionen: [Releases](https://github.com/arminmoradi96/vlmcsd-log-mailer/releases).
+
+```bash
+wget https://github.com/arminmoradi96/vlmcsd-log-mailer/releases/download/v1.0.4/vlmcsd-log-mailer_1.0.4_all.deb
+sudo apt install ./vlmcsd-log-mailer_1.0.4_all.deb
+```
 
 ## Paket bauen
 
