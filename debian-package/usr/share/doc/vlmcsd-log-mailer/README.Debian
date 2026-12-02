@@ -1,0 +1,11 @@
+VLMCSD Log Mailer
+=================
+Runs monthly with kms_mailer.timer; manually test with:
+  systemctl start kms_mailer.service
+  journalctl -u kms_mailer.service -n 30 --no-pager -l
+Reconfigure with:
+  dpkg-reconfigure vlmcsd-log-mailer
+Configuration: /etc/vlmcsd-log-mailer/config.ini (mode 0640, root:<group of the service user>)
+The old setup.sh used /usr/local/bin/kms_mailer.py and units in
+/etc/systemd/system. Remove or rename these old units before installing,
+otherwise they take precedence over the package's units.

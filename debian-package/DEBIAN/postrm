@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+if [ "$1" = purge ]; then
+ rm -f /etc/vlmcsd-log-mailer/config.ini
+ rmdir /etc/vlmcsd-log-mailer 2>/dev/null || true
+ rm -f /etc/systemd/system/kms_mailer.service.d/override.conf
+ rmdir /etc/systemd/system/kms_mailer.service.d 2>/dev/null || true
+ if command -v db_purge >/dev/null 2>&1; then db_purge || true; fi
+ if [ -f /usr/share/debconf/confmodule ]; then . /usr/share/debconf/confmodule; db_purge || true; db_stop; fi
+fi
+systemctl daemon-reload >/dev/null 2>&1 || true
+exit 0

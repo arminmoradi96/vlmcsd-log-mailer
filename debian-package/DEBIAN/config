@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+. /usr/share/debconf/confmodule
+for key in smtp_server smtp_port smtp_user smtp_pass mail_from mail_from_name mail_to run_user log_file starttls; do
+ db_input high "vlmcsd-log-mailer/$key" || true
+ db_go || true
+done
+exit 0

@@ -1,0 +1,53 @@
+Template: vlmcsd-log-mailer/smtp_server
+Type: string
+Description: SMTP server hostname:
+Description-de.UTF-8: SMTP-Servername:
+
+Template: vlmcsd-log-mailer/smtp_port
+Type: string
+Default: 587
+Description: SMTP port:
+Description-de.UTF-8: SMTP-Port:
+
+Template: vlmcsd-log-mailer/smtp_user
+Type: string
+Description: SMTP username:
+Description-de.UTF-8: SMTP-Benutzername:
+
+Template: vlmcsd-log-mailer/smtp_pass
+Type: password
+Description: SMTP password (leave blank to keep existing password):
+Description-de.UTF-8: SMTP-Passwort (leer lassen, um vorhandenes Passwort beizubehalten):
+
+Template: vlmcsd-log-mailer/mail_from
+Type: string
+Description: Sender email address:
+Description-de.UTF-8: Absender-E-Mail-Adresse:
+
+Template: vlmcsd-log-mailer/mail_from_name
+Type: string
+Description: Sender display name (optional):
+Description-de.UTF-8: Absendername (optional):
+
+Template: vlmcsd-log-mailer/mail_to
+Type: string
+Description: Recipient email address:
+Description-de.UTF-8: Empfänger-E-Mail-Adresse:
+
+Template: vlmcsd-log-mailer/run_user
+Type: string
+Default: root
+Description: System user running the mailer (must read KMS log):
+Description-de.UTF-8: Systembenutzer für den Mailer (muss KMS-Log lesen können):
+
+Template: vlmcsd-log-mailer/log_file
+Type: string
+Default: /var/log/kms/kms.log
+Description: KMS log file path:
+Description-de.UTF-8: Pfad zur KMS-Protokolldatei:
+
+Template: vlmcsd-log-mailer/starttls
+Type: boolean
+Default: true
+Description: Use STARTTLS for SMTP connections?
+Description-de.UTF-8: STARTTLS für SMTP-Verbindungen verwenden?

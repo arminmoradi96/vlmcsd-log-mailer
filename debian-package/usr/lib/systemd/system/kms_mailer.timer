@@ -1,0 +1,10 @@
+[Unit]
+Description=Monthly VLMCSD/KMS log email timer
+
+[Timer]
+OnCalendar=monthly
+Persistent=true
+Unit=kms_mailer.service
+
+[Install]
+WantedBy=timers.target

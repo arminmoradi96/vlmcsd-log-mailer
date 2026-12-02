@@ -1,0 +1,9 @@
+Package: vlmcsd-log-mailer
+Version: 1.0.4
+Section: admin
+Priority: optional
+Architecture: all
+Maintainer: arminmoradi96 <arminmoradi96@users.noreply.github.com>
+Depends: python3, debconf (>= 1.5), systemd
+Description: Monthly KMS log email sender
+ Sends the last ten lines of the KMS log on the first of each month.

@@ -1,0 +1,61 @@
+#!/bin/sh
+set -e
+case "$1" in
+ configure)
+  . /usr/share/debconf/confmodule
+  cfg=/etc/vlmcsd-log-mailer/config.ini
+  for key in smtp_server smtp_port smtp_user smtp_pass mail_from mail_from_name mail_to run_user log_file starttls; do
+    db_get "vlmcsd-log-mailer/$key"
+    export "KMS_$key=$RET"
+  done
+  runuser=${KMS_run_user:-root}
+  if ! id "$runuser" >/dev/null 2>&1; then echo "Unknown service user: $runuser" >&2; exit 1; fi
+  rungroup=$(id -gn "$runuser")
+  install -d -m 750 -o root -g "$rungroup" /etc/vlmcsd-log-mailer
+  tmp=$(mktemp /etc/vlmcsd-log-mailer/config.ini.XXXXXX)
+  chmod 600 "$tmp"
+  trap 'rm -f "$tmp"' EXIT
+  # Python configparser writes the INI file; blank answers keep existing values.
+  KMS_TARGET="$tmp" python3 - "$cfg" <<'PYCONF'
+import configparser, os, re, sys
+v = lambda key: os.environ.get('KMS_' + key, '').strip()
+old = configparser.ConfigParser(interpolation=None)
+old.read(sys.argv[1], encoding='utf-8')
+def keep(key, option, section='smtp', default=''):
+    return v(key) or old.get(section, option, fallback=default)
+port = keep('smtp_port', 'port', default='587')
+if not re.fullmatch(r'[0-9]{1,5}', port):
+    sys.exit('Invalid SMTP port: ' + port)
+c = configparser.ConfigParser(interpolation=None)
+c['smtp'] = {
+    'server': keep('smtp_server', 'server'),
+    'port': port,
+    'user': keep('smtp_user', 'user'),
+    'password': keep('smtp_pass', 'password'),
+    'from': keep('mail_from', 'from'),
+    'from_name': keep('mail_from_name', 'from_name'),
+    'to': keep('mail_to', 'to'),
+    'starttls': v('starttls') or 'true',
+}
+c['mailer'] = {'log_file': keep('log_file', 'log_file', 'mailer', '/var/log/kms/kms.log')}
+for section in c.sections():
+    for key, value in c[section].items():
+        if '\n' in value or '\r' in value:
+            sys.exit('Invalid line break in ' + key)
+with open(os.environ['KMS_TARGET'], 'w', encoding='utf-8') as f:
+    c.write(f)
+PYCONF
+  # Readable by root and the service user's group only.
+  chown root:"$rungroup" "$tmp"
+  chmod 640 "$tmp"
+  mv -f "$tmp" "$cfg"
+  install -d -m 755 /etc/systemd/system/kms_mailer.service.d
+  printf '[Service]\nUser=%s\n' "$runuser" > /etc/systemd/system/kms_mailer.service.d/override.conf
+  # Avoid retaining the password in debconf's database.
+  db_set vlmcsd-log-mailer/smtp_pass '' || true
+  db_stop
+  systemctl daemon-reload >/dev/null 2>&1 || true
+  systemctl enable --now kms_mailer.timer >/dev/null 2>&1 || true
+  ;;
+esac
+exit 0
