@@ -1,6 +1,34 @@
 #!/bin/sh
 set -e
 . /usr/share/debconf/confmodule
+# Keep the installed configuration authoritative: load its current values
+# into debconf before asking, so that upgrades never overwrite them with
+# stale debconf answers and dpkg-reconfigure offers them as defaults.
+# Passwords are not loaded; a blank password keeps the existing one.
+if [ -r /etc/vlmcsd-log-mailer/config.ini ] && command -v python3 >/dev/null 2>&1; then
+  eval "$(python3 - <<'PYLOAD'
+import shlex
+def emit(key, value):
+    if value is not None and '\n' not in value:
+        print('db_set vlmcsd-log-mailer/' + key + ' ' + shlex.quote(value) + ' || true')
+import configparser, re
+c = configparser.ConfigParser(interpolation=None)
+c.read('/etc/vlmcsd-log-mailer/config.ini', encoding='utf-8')
+g = lambda s, k: c.get(s, k, fallback=None)
+for key, opt in [('smtp_server', 'server'), ('smtp_port', 'port'), ('smtp_user', 'user'),
+                 ('mail_from', 'from'), ('mail_from_name', 'from_name'), ('mail_to', 'to'),
+                 ('starttls', 'starttls')]:
+    emit(key, g('smtp', opt))
+emit('log_file', g('mailer', 'log_file'))
+try:
+    m = re.search(r'^User=(\S+)', open('/etc/systemd/system/kms_mailer.service.d/override.conf',
+                                       encoding='utf-8').read(), re.M)
+    emit('run_user', m.group(1) if m else None)
+except OSError:
+    pass
+PYLOAD
+)" || true
+fi
 for key in smtp_server smtp_port smtp_user smtp_pass mail_from mail_from_name mail_to run_user log_file starttls; do
  db_input high "vlmcsd-log-mailer/$key" || true
  db_go || true

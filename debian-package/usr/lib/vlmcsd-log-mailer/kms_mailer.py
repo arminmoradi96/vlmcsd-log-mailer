@@ -35,7 +35,7 @@ def main():
     msg['To'] = cfg['smtp']['to']
     msg['Date'] = format_datetime(datetime.now().astimezone())
     msg['Message-ID'] = make_msgid()
-    msg['X-Mailer'] = 'VLMCSD-Log-Mailer/1.0.4'
+    msg['X-Mailer'] = 'VLMCSD-Log-Mailer/1.0.5'
     msg.set_content(body)
     with smtplib.SMTP(cfg['smtp']['server'], cfg.getint('smtp','port'), timeout=30) as smtp:
         smtp.ehlo()
